@@ -1,0 +1,6 @@
+{
+  "name": "Airdeck",
+  "description": "Lightweight, battery-efficient AI command deck with steerable voice and text workflows, multi-provider API support, background task automation, customizable themes, and encrypted local storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
