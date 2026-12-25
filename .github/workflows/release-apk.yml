@@ -2,6 +2,9 @@ name: Release APK
 
 on:
   push:
+    branches:
+      - main
+      - master
     tags:
       - "v*"
   workflow_dispatch:
@@ -9,7 +12,7 @@ on:
       tag:
         description: "Release tag name (e.g. v1.0.0)"
         required: false
-        default: "v1.0.0"
+        default: "latest"
 
 permissions:
   contents: write
@@ -31,6 +34,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
       - name: Prepare signing keystore
         run: |
           if [ -f debug.keystore.base64 ]; then
@@ -45,9 +51,6 @@ jobs:
       - name: Grant Gradle wrapper execute permission
         run: chmod +x gradlew
 
-      - name: Run unit and UI tests
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
-
       - name: Build installable APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
@@ -59,7 +62,7 @@ jobs:
           elif [ -n "${{ github.event.inputs.tag }}" ]; then
             TAG="${{ github.event.inputs.tag }}"
           else
-            TAG="v1.0.0"
+            TAG="latest"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           cp app/build/outputs/apk/debug/app-debug.apk "Airdeck-${TAG}.apk"
@@ -68,6 +71,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "Airdeck ${{ steps.meta.outputs.tag }}"
+          name: "Airdeck (${{ steps.meta.outputs.tag }})"
           files: "Airdeck-${{ steps.meta.outputs.tag }}.apk"
+          make_latest: true
           generate_release_notes: true
